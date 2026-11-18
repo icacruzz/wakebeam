@@ -115,6 +115,42 @@ class _SetAlarmScreenState extends ConsumerState<SetAlarmScreen> {
     );
   }
 
+  void _confirmDelete() {
+    if (widget.existingAlarm == null) return;
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: AppColors.surfaceDark,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: const Text('Hapus Alarm', style: TextStyle(color: AppColors.textPrimary)),
+        content: const Text(
+          'Apakah kamu yakin ingin menghapus alarm ini?',
+          style: TextStyle(color: AppColors.textSecondary),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Batal', style: TextStyle(color: AppColors.textSecondary)),
+          ),
+          TextButton(
+            onPressed: () {
+              Navigator.pop(ctx);
+              ref.read(alarmsProvider.notifier).deleteAlarm(widget.existingAlarm!.id);
+              Navigator.pop(context);
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text('Alarm berhasil dihapus'),
+                  backgroundColor: AppColors.surfaceDark,
+                ),
+              );
+            },
+            child: const Text('Hapus', style: TextStyle(color: AppColors.danger, fontWeight: FontWeight.bold)),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final h = _selectedTime.hour.toString().padLeft(2, '0');
@@ -132,6 +168,14 @@ class _SetAlarmScreenState extends ConsumerState<SetAlarmScreen> {
           icon: const Icon(Icons.arrow_back_rounded, color: AppColors.textPrimary),
           onPressed: () => Navigator.pop(context),
         ),
+        actions: [
+          if (_isEditing)
+            IconButton(
+              icon: const Icon(Icons.delete_outline_rounded, color: AppColors.danger),
+              tooltip: 'Hapus Alarm',
+              onPressed: _confirmDelete,
+            ),
+        ],
       ),
       body: SafeArea(
         child: SingleChildScrollView(

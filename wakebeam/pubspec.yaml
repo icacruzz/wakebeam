@@ -53,3 +53,8 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/images/wakebeam_splash_mascot.png
+    - assets/images/wakebeam_welcome_mascot.png
+    - assets/images/wakebeam_iot_mascot.png
+    - assets/images/wakebeam_alarm_mascot.png
