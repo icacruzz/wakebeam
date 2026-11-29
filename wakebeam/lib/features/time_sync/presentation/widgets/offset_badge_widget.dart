@@ -2,60 +2,102 @@ import 'package:flutter/material.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_typography.dart';
 
-class OffsetBadgeWidget extends StatelessWidget {
+class OffsetBadgeWidget extends StatefulWidget {
   final int offsetMs;
   final bool isSyncing;
   final String status;
+  final VoidCallback? onResync;
 
   const OffsetBadgeWidget({
     super.key,
     required this.offsetMs,
     this.isSyncing = false,
     this.status = '',
+    this.onResync,
   });
 
   @override
-  Widget build(BuildContext context) {
-    final isGood = offsetMs.abs() < 500;
-    final color = isSyncing
-        ? AppColors.textSecondary
-        : isGood
-            ? AppColors.success
-            : AppColors.warning;
+  State<OffsetBadgeWidget> createState() => _OffsetBadgeWidgetState();
+}
 
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 300),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+class _OffsetBadgeWidgetState extends State<OffsetBadgeWidget>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _pulseController;
+
+  @override
+  void initState() {
+    super.initState();
+    _pulseController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1500),
+    )..repeat(reverse: true);
+  }
+
+  @override
+  void dispose() {
+    _pulseController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final offsetSeconds = (widget.offsetMs / 1000).toStringAsFixed(2);
+    final sign = widget.offsetMs >= 0 ? '+' : '';
+    final displayText = widget.offsetMs == 0
+        ? 'NTP SYNCED • ±0.00s'
+        : 'NTP SYNCED • $sign${offsetSeconds}s';
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.12),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: color.withOpacity(0.4), width: 1),
+        color: AppColors.glassSurface,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(
+          color: AppColors.specularBorderTop,
+          width: 1,
+        ),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x1A000000),
+            blurRadius: 16,
+            spreadRadius: -2,
+          ),
+        ],
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (isSyncing)
-            SizedBox(
-              width: 12,
-              height: 12,
-              child: CircularProgressIndicator(
-                strokeWidth: 1.5,
-                valueColor: AlwaysStoppedAnimation(color),
+          // Emerald pulsating dot
+          FadeTransition(
+            opacity: Tween(begin: 0.4, end: 1.0).animate(_pulseController),
+            child: Container(
+              width: 8,
+              height: 8,
+              decoration: const BoxDecoration(
+                color: AppColors.syncEmerald,
+                shape: BoxShape.circle,
+                boxShadow: [
+                  BoxShadow(
+                    color: AppColors.syncEmerald,
+                    blurRadius: 6,
+                    spreadRadius: 1,
+                  ),
+                ],
               ),
-            )
-          else
-            Icon(
-              isGood ? Icons.check_circle_outline : Icons.info_outline,
-              size: 14,
-              color: color,
             ),
-          const SizedBox(width: 6),
+          ),
+          const SizedBox(width: 10),
           Text(
-            isSyncing ? 'Menyinkronkan...' : status,
-            style: AppTypography.offsetBadge.copyWith(color: color),
+            widget.isSyncing ? 'SYNCING ATOMIC CLOCK...' : displayText,
+            style: AppTypography.offsetBadge.copyWith(
+              color: AppColors.textPrimary,
+              fontSize: 11,
+              letterSpacing: 1.0,
+            ),
           ),
         ],
       ),
     );
   }
 }
+

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../../../../app/theme/app_colors.dart';
 
 class DayPickerWidget extends StatelessWidget {
@@ -14,6 +15,7 @@ class DayPickerWidget extends StatelessWidget {
   static const _labels = ['S', 'S', 'R', 'K', 'J', 'S', 'M'];
 
   void _toggle(int index) {
+    HapticFeedback.selectionClick();
     final updated = List<bool>.from(selectedDays);
     updated[index] = !updated[index];
     onChanged(updated);
@@ -29,26 +31,36 @@ class DayPickerWidget extends StatelessWidget {
           onTap: () => _toggle(i),
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 200),
-            width: 40,
-            height: 40,
+            width: 42,
+            height: 42,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: active ? AppColors.primary : AppColors.surfaceDark,
+              color: active
+                  ? AppColors.solarAmberStart.withOpacity(0.15)
+                  : AppColors.glassSurfaceSolid,
               border: Border.all(
-                color: active ? AppColors.primary : AppColors.border,
-                width: 1.5,
+                color: active
+                    ? AppColors.solarAmberStart.withOpacity(0.8)
+                    : AppColors.specularBorderBottom,
+                width: active ? 1.5 : 1.0,
               ),
               boxShadow: active
-                  ? [BoxShadow(color: AppColors.glowAmber, blurRadius: 8, spreadRadius: -1)]
-                  : [],
+                  ? [
+                      const BoxShadow(
+                        color: AppColors.haloGlow,
+                        blurRadius: 10,
+                        spreadRadius: -2,
+                      )
+                    ]
+                  : null,
             ),
             child: Center(
               child: Text(
                 _labels[i],
                 style: TextStyle(
                   fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                  color: active ? AppColors.backgroundDark : AppColors.textSecondary,
+                  fontWeight: active ? FontWeight.w700 : FontWeight.w500,
+                  color: active ? AppColors.solarAmberStart : AppColors.textSecondary,
                 ),
               ),
             ),
@@ -58,3 +70,4 @@ class DayPickerWidget extends StatelessWidget {
     );
   }
 }
+

@@ -1,12 +1,17 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
 import '../../../../app/theme/app_colors.dart';
+import '../../../../app/theme/app_typography.dart';
 
 class AnalogClockWidget extends StatelessWidget {
   final DateTime time;
   final double size;
 
-  const AnalogClockWidget({super.key, required this.time, this.size = 220});
+  const AnalogClockWidget({
+    super.key,
+    required this.time,
+    this.size = 260,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -14,101 +19,156 @@ class AnalogClockWidget extends StatelessWidget {
       width: size,
       height: size,
       child: CustomPaint(
-        painter: _AnalogClockPainter(time),
+        painter: _HorologicalChronometerPainter(time),
       ),
     );
   }
 }
 
-class _AnalogClockPainter extends CustomPainter {
+class _HorologicalChronometerPainter extends CustomPainter {
   final DateTime time;
-  _AnalogClockPainter(this.time);
+
+  _HorologicalChronometerPainter(this.time);
 
   @override
   void paint(Canvas canvas, Size size) {
     final center = Offset(size.width / 2, size.height / 2);
     final radius = size.width / 2;
 
-    // Outer glow ring
-    final glowPaint = Paint()
-      ..color = AppColors.glowAmberSoft
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 12);
-    canvas.drawCircle(center, radius - 4, glowPaint);
+    // 1. Ambient Horizon Radial Glow
+    final horizonGlow = Paint()
+      ..shader = RadialGradient(
+        colors: [
+          AppColors.solarAmberStart.withOpacity(0.28),
+          AppColors.ambientHorizon,
+          Colors.transparent,
+        ],
+        stops: const [0.0, 0.45, 1.0],
+      ).createShader(Rect.fromCircle(center: center, radius: radius * 1.15));
+    canvas.drawCircle(center, radius * 1.15, horizonGlow);
 
-    // Clock face background
-    final bgPaint = Paint()..color = AppColors.surfaceDark;
-    canvas.drawCircle(center, radius - 4, bgPaint);
+    // 2. Frosted Dial Face Background
+    final dialBg = Paint()..color = AppColors.glassSurface;
+    canvas.drawCircle(center, radius - 8, dialBg);
 
-    // Outer ring
-    final ringPaint = Paint()
-      ..color = AppColors.border
+    // 3. Specular Border Ring with subtle sweep
+    final outerRing = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.5;
-    canvas.drawCircle(center, radius - 4, ringPaint);
+      ..strokeWidth = 1.2
+      ..shader = const SweepGradient(
+        colors: [
+          AppColors.specularBorderTop,
+          AppColors.specularBorderBottom,
+          AppColors.specularBorderTop,
+        ],
+      ).createShader(Rect.fromCircle(center: center, radius: radius - 8));
+    canvas.drawCircle(center, radius - 8, outerRing);
 
-    // Hour markers
-    for (int i = 0; i < 12; i++) {
-      final angle = (i * 30 - 90) * pi / 180;
-      final isQuarter = i % 3 == 0;
-      final markerLen = isQuarter ? 14.0 : 8.0;
-      final markerWidth = isQuarter ? 2.5 : 1.5;
+    // Inner subtle track
+    final innerTrack = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 0.8
+      ..color = AppColors.specularBorderBottom;
+    canvas.drawCircle(center, radius - 30, innerTrack);
+
+    // 4. Horological Tick Marks (60 ticks, progressive amber lighting with seconds)
+    final currentSecond = time.second;
+    final tickRadius = radius - 14;
+
+    for (int i = 0; i < 60; i++) {
+      final angle = (i * 6 - 90) * pi / 180;
+      final isMajor = i % 5 == 0;
+      final isPastOrCurrent = i <= currentSecond;
+
+      final tickLength = isMajor ? 10.0 : 5.0;
+      final strokeWidth = isMajor ? 2.0 : 1.0;
 
       final outer = Offset(
-        center.dx + (radius - 12) * cos(angle),
-        center.dy + (radius - 12) * sin(angle),
+        center.dx + tickRadius * cos(angle),
+        center.dy + tickRadius * sin(angle),
       );
       final inner = Offset(
-        center.dx + (radius - 12 - markerLen) * cos(angle),
-        center.dy + (radius - 12 - markerLen) * sin(angle),
+        center.dx + (tickRadius - tickLength) * cos(angle),
+        center.dy + (tickRadius - tickLength) * sin(angle),
       );
 
-      final markerPaint = Paint()
-        ..color = isQuarter ? AppColors.primary : AppColors.border
-        ..strokeWidth = markerWidth
+      final tickPaint = Paint()
+        ..strokeWidth = strokeWidth
         ..strokeCap = StrokeCap.round;
 
-      canvas.drawLine(inner, outer, markerPaint);
+      if (isPastOrCurrent) {
+        tickPaint.color = i == currentSecond
+            ? AppColors.solarAmberStart
+            : AppColors.solarAmberStart.withOpacity(0.7);
+        // Add tiny glow to active second tick
+        if (i == currentSecond) {
+          final glowDot = Paint()
+            ..color = AppColors.solarAmberStart
+            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3);
+          canvas.drawCircle(outer, 2.5, glowDot);
+        }
+      } else {
+        tickPaint.color = isMajor
+            ? AppColors.textSecondary.withOpacity(0.4)
+            : AppColors.textSecondary.withOpacity(0.18);
+      }
+
+      canvas.drawLine(inner, outer, tickPaint);
     }
 
-    // Hour hand
-    final hourAngle = ((time.hour % 12 + time.minute / 60) * 30 - 90) * pi / 180;
-    _drawHand(canvas, center, radius * 0.5, hourAngle, AppColors.textPrimary, 4.0);
+    // 5. Digital Display Inside Dial (Tabular figures: HH:mm)
+    final hStr = time.hour.toString().padLeft(2, '0');
+    final mStr = time.minute.toString().padLeft(2, '0');
+    final timeText = '$hStr:$mStr';
 
-    // Minute hand
-    final minuteAngle = ((time.minute + time.second / 60) * 6 - 90) * pi / 180;
-    _drawHand(canvas, center, radius * 0.7, minuteAngle, AppColors.textPrimary, 3.0);
-
-    // Second hand
-    final secondAngle = (time.second * 6 - 90) * pi / 180;
-    _drawHand(canvas, center, radius * 0.75, secondAngle, AppColors.primary, 1.5);
-
-    // Center dot
-    final centerDotGlow = Paint()
-      ..color = AppColors.glowAmber
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4);
-    canvas.drawCircle(center, 8, centerDotGlow);
-
-    final centerDotPaint = Paint()..color = AppColors.primary;
-    canvas.drawCircle(center, 5, centerDotPaint);
-
-    final innerDot = Paint()..color = AppColors.backgroundDark;
-    canvas.drawCircle(center, 2, innerDot);
-  }
-
-  void _drawHand(Canvas canvas, Offset center, double length, double angle,
-      Color color, double width) {
-    final end = Offset(
-      center.dx + length * cos(angle),
-      center.dy + length * sin(angle),
+    final textSpan = TextSpan(
+      text: timeText,
+      style: AppTypography.clockDisplay.copyWith(
+        color: AppColors.textPrimary,
+        fontSize: size.width * 0.19,
+        fontWeight: FontWeight.w300,
+      ),
     );
-    final paint = Paint()
-      ..color = color
-      ..strokeWidth = width
-      ..strokeCap = StrokeCap.round;
-    canvas.drawLine(center, end, paint);
+
+    final textPainter = TextPainter(
+      text: textSpan,
+      textAlign: TextAlign.center,
+      textDirection: TextDirection.ltr,
+    )..layout();
+
+    final textOffset = Offset(
+      center.dx - (textPainter.width / 2),
+      center.dy - (textPainter.height / 2) - 8,
+    );
+    textPainter.paint(canvas, textOffset);
+
+    // 6. Seconds & Atomic Status Pill below digital clock
+    final secStr = '.${time.second.toString().padLeft(2, '0')}s';
+    final secSpan = TextSpan(
+      text: secStr,
+      style: AppTypography.clockSeconds.copyWith(
+        color: AppColors.solarAmberStart,
+        fontSize: size.width * 0.065,
+        fontWeight: FontWeight.w600,
+      ),
+    );
+    final secPainter = TextPainter(
+      text: secSpan,
+      textAlign: TextAlign.center,
+      textDirection: TextDirection.ltr,
+    )..layout();
+
+    final secOffset = Offset(
+      center.dx - (secPainter.width / 2),
+      center.dy + (textPainter.height / 2) - 10,
+    );
+    secPainter.paint(canvas, secOffset);
   }
 
   @override
-  bool shouldRepaint(_AnalogClockPainter oldDelegate) =>
-      oldDelegate.time != time;
+  bool shouldRepaint(_HorologicalChronometerPainter oldDelegate) =>
+      oldDelegate.time.second != time.second ||
+      oldDelegate.time.minute != time.minute ||
+      oldDelegate.time.hour != time.hour;
 }
+

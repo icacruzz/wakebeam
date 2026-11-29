@@ -3,40 +3,37 @@ import 'package:flutter/material.dart';
 class AppColors {
   AppColors._();
 
-  // Primary Accent – Warm Amber Gold
-  static const Color primary = Color(0xFFFFC107);
-  static const Color primaryVariant = Color(0xFFF59E0B);
+  // PRD v2.0 Design Tokens - Solaris Chronos
+  static const Color canvasBase = Color(0xFF08090C);
+  static const Color ambientHorizon = Color(0x732A1D0B); // #2A1D0B 45% opacity
+  static const Color glassSurface = Color(0xBF161920); // #161920 75% opacity
+  static const Color glassSurfaceSolid = Color(0xFF161920);
+  static const Color specularBorderTop = Color(0x26FFFFFF); // 15% opacity
+  static const Color specularBorderBottom = Color(0x08FFFFFF); // 3% opacity
+  static const Color solarAmberStart = Color(0xFFFFB300);
+  static const Color solarAmberEnd = Color(0xFFFF8F00);
+  static const Color haloGlow = Color(0x40F59E0B); // 25% opacity
+  static const Color textPrimary = Color(0xFFF8FAFC);
+  static const Color textSecondary = Color(0xFF94A3B8);
+  static const Color syncEmerald = Color(0xFF10B981);
 
-  // Secondary Accent – Soft Muted Yellow
+  // Backward compatibility aliases
+  static const Color primary = solarAmberStart;
+  static const Color primaryVariant = solarAmberEnd;
   static const Color secondary = Color(0xFFFCD34D);
-
-  // Background
-  static const Color backgroundDark = Color(0xFF0D0F12);
+  static const Color backgroundDark = canvasBase;
   static const Color backgroundLight = Color(0xFFF6F1E7);
-
-  // Surface
-  static const Color surfaceDark = Color(0xFF1A1D24);
+  static const Color surfaceDark = glassSurfaceSolid;
   static const Color surfaceLight = Color(0xFFFFFFFF);
-
-  // Border / Divider
-  static const Color border = Color(0xFF2E333D);
+  static const Color border = Color(0xFF232730);
   static const Color borderLight = Color(0xFFE5E7EB);
-
-  // Text
-  static const Color textPrimary = Color(0xFFF9FAFB);
-  static const Color textSecondary = Color(0xFF9CA3AF);
   static const Color textDark = Color(0xFF1F2937);
   static const Color textDarkSecondary = Color(0xFF6B7280);
-
-  // Status
-  static const Color success = Color(0xFF22C55E);
+  static const Color success = syncEmerald;
   static const Color danger = Color(0xFFEF4444);
   static const Color info = Color(0xFF3B82F6);
-
-  // Status
   static const Color warning = Color(0xFFF59E0B);
-
-  // Glow Effect (for amber accent)
-  static const Color glowAmber = Color(0x66FFC107);
-  static const Color glowAmberSoft = Color(0x33FFC107);
+  static const Color glowAmber = haloGlow;
+  static const Color glowAmberSoft = Color(0x26FFB300);
 }
+

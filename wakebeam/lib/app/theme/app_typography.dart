@@ -25,34 +25,39 @@ class AppTypography {
         ),
       );
 
-  // Monospaced font for clock/timer displays: JetBrains Mono
+  // Monospaced font for clock/timer displays: JetBrains Mono with tabular figures
   static TextStyle get clockDisplay => GoogleFonts.jetBrainsMono(
-        fontSize: 64,
-        fontWeight: FontWeight.w700,
-        letterSpacing: 2,
+        fontSize: 60,
+        fontWeight: FontWeight.w300,
+        letterSpacing: -1.0,
+        fontFeatures: const [FontFeature.tabularFigures()],
       );
 
   static TextStyle get clockDisplaySmall => GoogleFonts.jetBrainsMono(
-        fontSize: 48,
+        fontSize: 44,
         fontWeight: FontWeight.w600,
-        letterSpacing: 1.5,
+        letterSpacing: -0.5,
+        fontFeatures: const [FontFeature.tabularFigures()],
       );
 
   static TextStyle get clockSeconds => GoogleFonts.jetBrainsMono(
-        fontSize: 32,
+        fontSize: 24,
         fontWeight: FontWeight.w400,
-        letterSpacing: 1.0,
+        letterSpacing: 0.5,
+        fontFeatures: const [FontFeature.tabularFigures()],
       );
 
   static TextStyle get alarmTime => GoogleFonts.jetBrainsMono(
-        fontSize: 28,
-        fontWeight: FontWeight.w700,
-        letterSpacing: 1.5,
+        fontSize: 32,
+        fontWeight: FontWeight.w600,
+        letterSpacing: -0.5,
+        fontFeatures: const [FontFeature.tabularFigures()],
       );
 
   static TextStyle get offsetBadge => GoogleFonts.jetBrainsMono(
-        fontSize: 13,
-        fontWeight: FontWeight.w500,
-        letterSpacing: 0.5,
+        fontSize: 12,
+        fontWeight: FontWeight.w600,
+        letterSpacing: 0.8,
+        fontFeatures: const [FontFeature.tabularFigures()],
       );
 }

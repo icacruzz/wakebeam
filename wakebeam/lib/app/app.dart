@@ -1,6 +1,7 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../app/theme/app_colors.dart';
 import '../app/theme/app_theme.dart';
@@ -25,7 +26,7 @@ class WakebeamApp extends StatelessWidget {
       child: MaterialApp(
         title: 'Wakebeam',
         debugShowCheckedModeBanner: false,
-        theme: AppTheme.lightTheme,
+        theme: AppTheme.darkTheme,
         darkTheme: AppTheme.darkTheme,
         themeMode: ThemeMode.dark,
         home: _WakebeamEntry(
@@ -84,24 +85,35 @@ class _WakebeamSplashScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(
-        statusBarColor: Colors.white,
-        statusBarIconBrightness: Brightness.dark,
-        statusBarBrightness: Brightness.light,
-        systemNavigationBarColor: Colors.white,
-        systemNavigationBarIconBrightness: Brightness.dark,
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness: Brightness.light,
+        systemNavigationBarColor: AppColors.canvasBase,
+        systemNavigationBarIconBrightness: Brightness.light,
       ),
       child: Scaffold(
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.canvasBase,
         body: SafeArea(
           child: Column(
             children: [
               Expanded(
                 child: Center(
-                  child: Image.asset(
-                    'assets/images/wakebeam_splash_mascot.png',
-                    width: 160,
-                    height: 182,
-                    fit: BoxFit.contain,
+                  child: Container(
+                    decoration: const BoxDecoration(
+                      shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(
+                          color: AppColors.haloGlow,
+                          blurRadius: 48,
+                          spreadRadius: 8,
+                        ),
+                      ],
+                    ),
+                    child: Image.asset(
+                      'assets/images/wakebeam_splash_mascot.png',
+                      width: 170,
+                      height: 190,
+                      fit: BoxFit.contain,
+                    ),
                   ),
                 ),
               ),
@@ -112,18 +124,19 @@ class _WakebeamSplashScreen extends StatelessWidget {
                     Text(
                       'dari',
                       style: TextStyle(
-                        color: Color(0xFF858585),
-                        fontSize: 20,
-                        fontWeight: FontWeight.w600,
+                        color: AppColors.textSecondary,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w500,
                       ),
                     ),
+                    SizedBox(height: 4),
                     Text(
                       '</>Aseli',
                       style: TextStyle(
-                        color: Colors.black,
+                        color: AppColors.solarAmberStart,
                         fontSize: 22,
                         fontWeight: FontWeight.w800,
-                        height: 1.1,
+                        letterSpacing: 1.0,
                       ),
                     ),
                   ],
@@ -153,52 +166,115 @@ class _WakebeamShellState extends State<_WakebeamShell> {
     WallpaperScreen(),
   ];
 
-  static const _navItems = [
-    NavigationDestination(
-      icon: Icon(Icons.access_time_outlined),
-      selectedIcon: Icon(Icons.access_time_filled_rounded),
-      label: 'Waktu',
-    ),
-    NavigationDestination(
-      icon: Icon(Icons.alarm_outlined),
-      selectedIcon: Icon(Icons.alarm_rounded),
-      label: 'Alarm',
-    ),
-    NavigationDestination(
-      icon: Icon(Icons.wallpaper_outlined),
-      selectedIcon: Icon(Icons.wallpaper_rounded),
-      label: 'Wallpaper',
-    ),
-  ];
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.backgroundDark,
+      backgroundColor: AppColors.canvasBase,
+      extendBody: true, // Allows content behind floating pill nav
       body: IndexedStack(
         index: _currentIndex,
         children: _screens,
       ),
-      bottomNavigationBar: _buildBottomNav(),
+      bottomNavigationBar: _buildFloatingGlassPillNav(),
     );
   }
 
-  Widget _buildBottomNav() {
+  // PRD 4.1: Floating Glass Pill Navigation Bar
+  Widget _buildFloatingGlassPillNav() {
+    final navItems = [
+      {'icon': Icons.access_time_rounded, 'label': 'Chronos'},
+      {'icon': Icons.alarm_rounded, 'label': 'Alarms'},
+      {'icon': Icons.wallpaper_rounded, 'label': 'Ambience'},
+    ];
+
     return Container(
-      decoration: const BoxDecoration(
-        border: Border(top: BorderSide(color: AppColors.border, width: 1)),
+      margin: const EdgeInsets.fromLTRB(24, 0, 24, 20),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(32),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x3D000000),
+            blurRadius: 28,
+            spreadRadius: -4,
+          ),
+          BoxShadow(
+            color: AppColors.haloGlow,
+            blurRadius: 24,
+            spreadRadius: -10,
+          ),
+        ],
       ),
-      child: NavigationBar(
-        selectedIndex: _currentIndex,
-        onDestinationSelected: (i) => setState(() => _currentIndex = i),
-        destinations: _navItems,
-        backgroundColor: AppColors.surfaceDark,
-        indicatorColor: AppColors.glowAmberSoft,
-        surfaceTintColor: Colors.transparent,
-        shadowColor: Colors.transparent,
-        elevation: 0,
-        labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(32),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+          child: Container(
+            height: 64,
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            decoration: BoxDecoration(
+              color: AppColors.glassSurface,
+              borderRadius: BorderRadius.circular(32),
+              border: Border.all(
+                color: AppColors.specularBorderTop,
+                width: 1,
+              ),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
+              children: List.generate(navItems.length, (index) {
+                final isSelected = _currentIndex == index;
+                final item = navItems[index];
+
+                return GestureDetector(
+                  onTap: () {
+                    HapticFeedback.selectionClick();
+                    setState(() => _currentIndex = index);
+                  },
+                  behavior: HitTestBehavior.opaque,
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 200),
+                    curve: Curves.easeOutCubic,
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          item['icon'] as IconData,
+                          size: 22,
+                          color: isSelected
+                              ? AppColors.solarAmberStart
+                              : AppColors.textSecondary,
+                        ),
+                        const SizedBox(height: 4),
+                        // Glowing amber dot below active tab
+                        AnimatedContainer(
+                          duration: const Duration(milliseconds: 200),
+                          width: isSelected ? 5 : 0,
+                          height: isSelected ? 5 : 0,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: AppColors.solarAmberStart,
+                            boxShadow: isSelected
+                                ? const [
+                                    BoxShadow(
+                                      color: AppColors.solarAmberStart,
+                                      blurRadius: 8,
+                                      spreadRadius: 1,
+                                    )
+                                  ]
+                                : null,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              }),
+            ),
+          ),
+        ),
       ),
     );
   }
 }
+
