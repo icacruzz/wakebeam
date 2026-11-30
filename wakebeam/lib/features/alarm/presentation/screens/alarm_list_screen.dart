@@ -52,16 +52,6 @@ class AlarmListScreen extends ConsumerWidget {
                   ),
                 ),
 
-                const SliverToBoxAdapter(child: SizedBox(height: 20)),
-
-                // Next Wakeup Hero Card
-                SliverToBoxAdapter(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 24),
-                    child: _buildNextWakeupCard(alarms),
-                  ),
-                ),
-
                 const SliverToBoxAdapter(child: SizedBox(height: 24)),
 
                 // Section Label
@@ -135,26 +125,13 @@ class AlarmListScreen extends ConsumerWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Alarms',
-              style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                    color: AppColors.textPrimary,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: -0.5,
-                  ),
-            ),
-            const SizedBox(height: 2),
-            const Text(
-              'Simulasi fajar & presisi bangun',
-              style: TextStyle(
-                color: AppColors.textSecondary,
-                fontSize: 13,
+        Text(
+          'Alarms',
+          style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                color: AppColors.textPrimary,
+                fontWeight: FontWeight.w700,
+                letterSpacing: -0.5,
               ),
-            ),
-          ],
         ),
         Container(
           padding: const EdgeInsets.all(10),
@@ -164,7 +141,7 @@ class AlarmListScreen extends ConsumerWidget {
             border: Border.all(color: AppColors.specularBorderTop),
           ),
           child: const Icon(
-            Icons.wb_twilight_rounded,
+            Icons.alarm_rounded,
             color: AppColors.solarAmberStart,
             size: 22,
           ),
@@ -173,126 +150,6 @@ class AlarmListScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildNextWakeupCard(List<AlarmModel> alarms) {
-    final enabledAlarms = alarms.where((a) => a.isEnabled).toList();
-    final nextText = _calculateNextWakeup(enabledAlarms);
-
-    return Container(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(24),
-        boxShadow: const [
-          BoxShadow(
-            color: AppColors.haloGlow,
-            blurRadius: 28,
-            spreadRadius: -6,
-          ),
-        ],
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(24),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-          child: Container(
-            padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [
-                  AppColors.solarAmberStart.withOpacity(0.18),
-                  AppColors.glassSurface,
-                ],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-              borderRadius: BorderRadius.circular(24),
-              border: Border.all(
-                color: AppColors.solarAmberStart.withOpacity(0.35),
-                width: 1,
-              ),
-            ),
-            child: Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [AppColors.solarAmberStart, AppColors.solarAmberEnd],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
-                    shape: BoxShape.circle,
-                    boxShadow: [
-                      BoxShadow(
-                        color: AppColors.solarAmberStart.withOpacity(0.5),
-                        blurRadius: 16,
-                      ),
-                    ],
-                  ),
-                  child: const Icon(
-                    Icons.wb_sunny_rounded,
-                    color: AppColors.canvasBase,
-                    size: 22,
-                  ),
-                ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        'WAKTU BANGUN TERDEKAT',
-                        style: TextStyle(
-                          color: AppColors.solarAmberStart,
-                          fontSize: 10,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 1.2,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        nextText,
-                        style: const TextStyle(
-                          color: AppColors.textPrimary,
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                          height: 1.3,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  String _calculateNextWakeup(List<AlarmModel> enabledAlarms) {
-    if (enabledAlarms.isEmpty) return 'Belum ada alarm aktif';
-
-    final now = DateTime.now();
-    DateTime? soonest;
-
-    for (final a in enabledAlarms) {
-      var candidate = DateTime(now.year, now.month, now.day, a.hour, a.minute);
-      if (candidate.isBefore(now)) {
-        candidate = candidate.add(const Duration(days: 1));
-      }
-      if (soonest == null || candidate.isBefore(soonest)) {
-        soonest = candidate;
-      }
-    }
-
-    if (soonest == null) return 'Semua alarm non-aktif';
-    final diff = soonest.difference(now);
-    final hours = diff.inHours;
-    final mins = diff.inMinutes % 60;
-
-    if (hours == 0 && mins == 0) return 'Cahaya fajar menyala kurang dari semenit lagi';
-    if (hours == 0) return 'Cahaya fajar menyala dalam $mins menit';
-    return 'Cahaya fajar menyala dalam $hours jam $mins menit';
-  }
 
   Widget _buildEmptyState(BuildContext context, WidgetRef ref) {
     return Center(
@@ -315,7 +172,7 @@ class AlarmListScreen extends ConsumerWidget {
                 ],
               ),
               child: const Icon(
-                Icons.wb_twilight_rounded,
+                Icons.alarm_off_rounded,
                 color: AppColors.solarAmberStart,
                 size: 48,
               ),
@@ -331,7 +188,7 @@ class AlarmListScreen extends ConsumerWidget {
             ),
             const SizedBox(height: 8),
             const Text(
-              'Mulai bangun alami dengan simulasi fajar bertahap Wakebeam.',
+              'Atur alarm Anda untuk memulai hari tepat waktu.',
               style: TextStyle(color: AppColors.textSecondary, fontSize: 13, height: 1.4),
               textAlign: TextAlign.center,
             ),

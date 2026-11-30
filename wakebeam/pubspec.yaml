@@ -43,6 +43,7 @@ dependencies:
 
   # Permission Handler
   permission_handler: ^11.3.1
+  flutter_blue_plus: ^2.3.16
 
 dev_dependencies:
   flutter_test:

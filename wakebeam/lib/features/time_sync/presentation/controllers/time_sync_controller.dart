@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/services/hardware_bridge_service.dart';
 import '../../../../core/services/ntp_service.dart';
 
 class TimeSyncState {
@@ -31,15 +32,17 @@ class TimeSyncState {
   }
 }
 
-final timeSyncProvider = StateNotifierProvider<TimeSyncNotifier, TimeSyncState>((ref) {
-  return TimeSyncNotifier();
+final timeSyncProvider =
+    StateNotifierProvider<TimeSyncNotifier, TimeSyncState>((ref) {
+  return TimeSyncNotifier(ref.watch(hardwareBridgeProvider));
 });
 
 class TimeSyncNotifier extends StateNotifier<TimeSyncState> {
   Timer? _ticker;
   final _ntp = NtpService.instance;
+  final HardwareBridgeService _bridge;
 
-  TimeSyncNotifier()
+  TimeSyncNotifier(this._bridge)
       : super(TimeSyncState(currentTime: DateTime.now())) {
     _startTicker();
     syncNow();
@@ -57,12 +60,21 @@ class TimeSyncNotifier extends StateNotifier<TimeSyncState> {
     state = state.copyWith(isSyncing: true, syncStatus: 'Menyinkronkan...');
     try {
       final offset = await _ntp.getOffset();
+      final syncedTime = DateTime.now().add(Duration(milliseconds: offset));
       state = state.copyWith(
         offsetMs: offset,
         isSyncing: false,
-        syncStatus: offset == 0 ? 'Sinkron' : 'Selisih: ${_formatOffset(offset)}',
-        currentTime: DateTime.now().add(Duration(milliseconds: offset)),
+        syncStatus:
+            offset == 0 ? 'Sinkron' : 'Selisih: ${_formatOffset(offset)}',
+        currentTime: syncedTime,
       );
+      if (_bridge.isConnected) {
+        try {
+          await _bridge.syncHardwareClock(syncedTime);
+        } catch (_) {
+          // NTP and phone clock remain usable without BLE.
+        }
+      }
     } catch (_) {
       state = state.copyWith(isSyncing: false, syncStatus: 'Gagal sinkron');
     }

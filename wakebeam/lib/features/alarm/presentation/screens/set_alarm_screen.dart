@@ -27,7 +27,6 @@ class _SetAlarmScreenState extends ConsumerState<SetAlarmScreen> {
   late TextEditingController _labelController;
   String _ringtonePath = '';
   String _ringtoneLabel = 'Default';
-  int _sunriseDurationMinutes = 15; // 0, 10, 15, 20, 30 min before alarm
 
   bool get _isEditing => widget.existingAlarm != null;
 
@@ -144,12 +143,10 @@ class _SetAlarmScreenState extends ConsumerState<SetAlarmScreen> {
   Widget build(BuildContext context) {
     return Container(
       height: MediaQuery.of(context).size.height * 0.88,
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: AppColors.canvasBase,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
-        border: Border(
-          top: BorderSide(color: AppColors.specularBorderTop, width: 1.5),
-        ),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
+        border: Border.all(color: AppColors.specularBorderTop, width: 1.5),
       ),
       child: ClipRRect(
         borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
@@ -219,11 +216,6 @@ class _SetAlarmScreenState extends ConsumerState<SetAlarmScreen> {
                       _buildTimeDrumPicker(),
 
                       const SizedBox(height: 28),
-
-                      // Sunrise Duration Slider (Hardware Readiness)
-                      _buildSunriseDurationSection(),
-
-                      const SizedBox(height: 24),
 
                       // Label
                       _sectionLabel('LABEL ALARM'),
@@ -398,98 +390,6 @@ class _SetAlarmScreenState extends ConsumerState<SetAlarmScreen> {
     );
   }
 
-  Widget _buildSunriseDurationSection() {
-    return Container(
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: AppColors.glassSurface,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.specularBorderBottom),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Row(
-                children: const [
-                  Icon(Icons.wb_twilight_rounded, color: AppColors.solarAmberStart, size: 18),
-                  SizedBox(width: 8),
-                  Text(
-                    'Simulasi Cahaya Fajar',
-                    style: TextStyle(
-                      color: AppColors.textPrimary,
-                      fontWeight: FontWeight.w600,
-                      fontSize: 14,
-                    ),
-                  ),
-                ],
-              ),
-              Text(
-                '$_sunriseDurationMinutes mnt sebelum',
-                style: const TextStyle(
-                  color: AppColors.solarAmberStart,
-                  fontWeight: FontWeight.w700,
-                  fontSize: 13,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 14),
-
-          // Sunrise color spectrum gradient bar
-          Container(
-            height: 12,
-            width: double.infinity,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(6),
-              gradient: const LinearGradient(
-                colors: [
-                  Color(0xFF3E0A08), // Red dim
-                  Color(0xFF8B2B04), // Crimson dusk
-                  Color(0xFFD97706), // Warm amber
-                  Color(0xFFFFB300), // Solar glow
-                  Color(0xFFFEF3C7), // Bright dawn daylight
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: 8),
-
-          // Slider
-          SliderTheme(
-            data: SliderTheme.of(context).copyWith(
-              activeTrackColor: AppColors.solarAmberStart,
-              inactiveTrackColor: AppColors.specularBorderTop,
-              thumbColor: AppColors.solarAmberStart,
-              overlayColor: AppColors.haloGlow,
-              trackHeight: 3,
-            ),
-            child: Slider(
-              value: _sunriseDurationMinutes.toDouble(),
-              min: 0,
-              max: 45,
-              divisions: 9,
-              onChanged: (val) {
-                HapticFeedback.selectionClick();
-                setState(() => _sunriseDurationMinutes = val.toInt());
-              },
-            ),
-          ),
-          const Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text('Mati', style: TextStyle(color: AppColors.textSecondary, fontSize: 11)),
-              Text('15 mnt', style: TextStyle(color: AppColors.textSecondary, fontSize: 11)),
-              Text('30 mnt', style: TextStyle(color: AppColors.textSecondary, fontSize: 11)),
-              Text('45 mnt', style: TextStyle(color: AppColors.textSecondary, fontSize: 11)),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
 
   Widget _sectionLabel(String text) {
     return Text(
