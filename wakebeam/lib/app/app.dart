@@ -98,9 +98,16 @@ class _WakebeamSplashScreen extends StatelessWidget {
               Expanded(
                 child: Center(
                   child: Container(
-                    decoration: const BoxDecoration(
+                    width: 176,
+                    height: 176,
+                    padding: const EdgeInsets.all(4),
+                    decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      boxShadow: [
+                      border: Border.all(
+                        color: AppColors.solarAmberStart.withValues(alpha: 0.45),
+                        width: 2,
+                      ),
+                      boxShadow: const [
                         BoxShadow(
                           color: AppColors.haloGlow,
                           blurRadius: 48,
@@ -108,11 +115,11 @@ class _WakebeamSplashScreen extends StatelessWidget {
                         ),
                       ],
                     ),
-                    child: Image.asset(
-                      'assets/images/wakebeam_splash_mascot.png',
-                      width: 170,
-                      height: 190,
-                      fit: BoxFit.contain,
+                    child: ClipOval(
+                      child: Image.asset(
+                        'assets/images/wakebeam_splash_mascot.png',
+                        fit: BoxFit.cover,
+                      ),
                     ),
                   ),
                 ),
