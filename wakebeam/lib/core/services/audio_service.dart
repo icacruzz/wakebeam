@@ -11,7 +11,21 @@ class AudioService {
 
   Future<void> playAsset(String assetPath) async {
     await stop();
-    await _player.play(AssetSource(assetPath));
+    await _player.setAudioContext(
+      AudioContext(
+        android: const AudioContextAndroid(
+          isSpeakerphoneOn: true,
+          stayAwake: false,
+          contentType: AndroidContentType.sonification,
+          usageType: AndroidUsageType.alarm,
+          audioFocus: AndroidAudioFocus.gainTransient,
+        ),
+      ),
+    );
+    await _player.setVolume(1.0);
+    final normalized =
+        assetPath.startsWith('assets/') ? assetPath.substring(7) : assetPath;
+    await _player.play(AssetSource(normalized));
     _isPlaying = true;
   }
 

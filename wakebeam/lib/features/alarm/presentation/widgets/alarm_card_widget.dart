@@ -95,33 +95,6 @@ class AlarmCardWidget extends StatelessWidget {
                                         : AppColors.textSecondary.withOpacity(0.6),
                                   ),
                                 ),
-                                const SizedBox(width: 8),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 8, vertical: 3),
-                                  decoration: BoxDecoration(
-                                    color: isEnabled
-                                        ? AppColors.solarAmberStart.withOpacity(0.12)
-                                        : AppColors.canvasBase,
-                                    borderRadius: BorderRadius.circular(6),
-                                    border: Border.all(
-                                      color: isEnabled
-                                          ? AppColors.solarAmberStart.withOpacity(0.3)
-                                          : AppColors.specularBorderBottom,
-                                      width: 0.8,
-                                    ),
-                                  ),
-                                  child: Text(
-                                    alarm.repeatLabel,
-                                    style: TextStyle(
-                                      fontSize: 10,
-                                      color: isEnabled
-                                          ? AppColors.solarAmberStart
-                                          : AppColors.textSecondary,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                ),
                               ],
                             ),
                             if (alarm.ringtoneLabel.isNotEmpty) ...[

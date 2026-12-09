@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/services/hardware_bridge_service.dart';
+import '../../../../core/services/native_alarm_service.dart';
 import '../../data/models/alarm_model.dart';
 import '../../data/repositories/alarm_repository.dart';
 
@@ -40,28 +41,62 @@ class AlarmsNotifier extends StateNotifier<List<AlarmModel>> {
     }
   }
 
+  DateTime _nextTriggerTime(AlarmModel alarm) {
+    final now = DateTime.now();
+    var scheduled = DateTime(now.year, now.month, now.day, alarm.hour, alarm.minute);
+    if (!scheduled.isAfter(now)) {
+      scheduled = scheduled.add(const Duration(days: 1));
+    }
+    return scheduled;
+  }
+
+  Future<void> _syncNativeAlarm(AlarmModel alarm) async {
+    if (alarm.isEnabled) {
+      await NativeAlarmService.instance.scheduleAlarm(
+        id: alarm.id,
+        triggerAt: _nextTriggerTime(alarm),
+        soundName: alarm.ringtonePath,
+        title: alarm.label.isNotEmpty ? alarm.label : 'Wakebeam Alarm',
+        body: 'Alarm ${alarm.hour.toString().padLeft(2, '0')}:${alarm.minute.toString().padLeft(2, '0')}',
+      );
+    } else {
+      await NativeAlarmService.instance.cancelAlarm(alarm.id);
+    }
+  }
+
   Future<void> addAlarm(AlarmModel alarm) async {
     await _repo.save(alarm);
     state = _repo.getAll();
+    await _syncNativeAlarm(alarm);
     await _syncHardware();
   }
 
   Future<void> updateAlarm(AlarmModel alarm) async {
     await _repo.save(alarm);
     state = _repo.getAll();
+    await _syncNativeAlarm(alarm);
     await _syncHardware();
   }
 
   Future<void> deleteAlarm(int id) async {
     await _repo.delete(id);
     state = _repo.getAll();
+    await NativeAlarmService.instance.cancelAlarm(id);
     await _syncHardware();
   }
 
   Future<void> toggleAlarm(int id) async {
     await _repo.toggle(id);
     state = _repo.getAll();
+    final updated = state.where((a) => a.id == id).firstOrNull;
+    if (updated != null) {
+      await _syncNativeAlarm(updated);
+    }
     await _syncHardware();
+  }
+
+  Future<void> stopActiveAlarm() async {
+    await NativeAlarmService.instance.stopAlarm();
   }
 
   int get nextId => _repo.nextId();

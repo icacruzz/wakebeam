@@ -6,9 +6,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../app/theme/app_colors.dart';
 import '../app/theme/app_theme.dart';
 import '../features/onboarding/presentation/screens/welcome_screen.dart';
-import '../features/time_sync/presentation/screens/time_sync_screen.dart';
 import '../features/alarm/presentation/screens/alarm_list_screen.dart';
-import '../features/wallpaper/presentation/screens/wallpaper_screen.dart';
+import '../features/world_clock/presentation/screens/indonesia_world_clock_screen.dart';
+import '../features/hardware/presentation/screens/hardware_connect_screen.dart';
 
 class WakebeamApp extends StatelessWidget {
   const WakebeamApp({
@@ -161,9 +161,9 @@ class _WakebeamShellState extends State<_WakebeamShell> {
   int _currentIndex = 0;
 
   static const _screens = [
-    TimeSyncScreen(),
     AlarmListScreen(),
-    WallpaperScreen(),
+    IndonesiaWorldClockScreen(),
+    HardwareConnectScreen(),
   ];
 
   @override
@@ -182,9 +182,9 @@ class _WakebeamShellState extends State<_WakebeamShell> {
   // PRD 4.1: Floating Glass Pill Navigation Bar
   Widget _buildFloatingGlassPillNav() {
     final navItems = [
-      {'icon': Icons.access_time_rounded, 'label': 'Chronos'},
-      {'icon': Icons.alarm_rounded, 'label': 'Alarms'},
-      {'icon': Icons.wallpaper_rounded, 'label': 'Ambience'},
+      {'icon': Icons.alarm_rounded, 'label': 'Alarm'},
+      {'icon': Icons.public_rounded, 'label': 'Jam Dunia'},
+      {'icon': Icons.wifi_rounded, 'label': 'Hardware'},
     ];
 
     return Container(

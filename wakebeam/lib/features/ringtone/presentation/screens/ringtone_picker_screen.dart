@@ -6,6 +6,7 @@ import 'package:file_picker/file_picker.dart';
 
 import '../../../../app/theme/app_colors.dart';
 import '../../../../core/services/audio_service.dart';
+import '../../../../core/services/default_audio_helper.dart';
 
 class RingtonePickerScreen extends StatefulWidget {
   const RingtonePickerScreen({super.key});
@@ -20,11 +21,26 @@ class _RingtonePickerScreenState extends State<RingtonePickerScreen> {
 
   final List<Map<String, String>> _builtinTones = [
     {'label': 'Default', 'path': ''},
-    {'label': 'Gentle Rise', 'path': 'audio/gentle_rise.mp3'},
-    {'label': 'Morning Glow', 'path': 'audio/morning_glow.mp3'},
-    {'label': 'Sunrise Beam', 'path': 'audio/sunrise_beam.mp3'},
-    {'label': 'Soft Chime', 'path': 'audio/soft_chime.mp3'},
   ];
+
+  @override
+  void initState() {
+    super.initState();
+    _loadDefaultTones();
+  }
+
+  Future<void> _loadDefaultTones() async {
+    final tracks = await DefaultAudioHelper.loadDefaultAudios();
+    if (!mounted) return;
+    setState(() {
+      _builtinTones
+        ..clear()
+        ..add({'label': 'Default', 'path': ''})
+        ..addAll(
+          tracks.map((t) => {'label': t.displayName, 'path': t.assetPath}),
+        );
+    });
+  }
 
   final List<Map<String, String>> _customTones = [];
 
@@ -61,8 +77,13 @@ class _RingtonePickerScreenState extends State<RingtonePickerScreen> {
         } else {
           await _audio.playAsset(path);
         }
-      } catch (_) {
-        // Fallback or tone asset absent
+      } catch (e) {
+        if (mounted) {
+          setState(() => _playingPath = null);
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Gagal memutar audio: $e')),
+          );
+        }
       }
     }
   }
