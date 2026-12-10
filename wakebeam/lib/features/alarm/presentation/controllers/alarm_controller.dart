@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/services/hardware_bridge_service.dart';
 import '../../../../core/services/native_alarm_service.dart';
+import '../../../hardware/presentation/controllers/hardware_controller.dart';
 import '../../data/models/alarm_model.dart';
 import '../../data/repositories/alarm_repository.dart';
 
@@ -12,14 +13,15 @@ final alarmsProvider =
     StateNotifierProvider<AlarmsNotifier, List<AlarmModel>>((ref) {
   final repo = ref.watch(alarmRepositoryProvider);
   final bridge = ref.watch(hardwareBridgeProvider);
-  return AlarmsNotifier(repo, bridge);
+  return AlarmsNotifier(repo, bridge, ref);
 });
 
 class AlarmsNotifier extends StateNotifier<List<AlarmModel>> {
   final AlarmRepository _repo;
   final HardwareBridgeService _bridge;
+  final Ref _ref;
 
-  AlarmsNotifier(this._repo, this._bridge) : super([]) {
+  AlarmsNotifier(this._repo, this._bridge, this._ref) : super([]) {
     load();
   }
 
@@ -64,11 +66,29 @@ class AlarmsNotifier extends StateNotifier<List<AlarmModel>> {
     }
   }
 
+  Future<void> _syncWifiHardware(AlarmModel alarm) async {
+    try {
+      final hwState = _ref.read(hardwareControllerProvider);
+      final api = _ref.read(wakebeamApiServiceProvider);
+      final rpm = hwState.status?.beamRpm ?? 120;
+      await api.setAlarm(
+        hwState.baseUrl,
+        hour: alarm.hour,
+        minute: alarm.minute,
+        enabled: alarm.isEnabled,
+        rpm: rpm,
+      );
+    } catch (_) {
+      // Local Hive & Android alarm remain source of truth when hardware is offline.
+    }
+  }
+
   Future<void> addAlarm(AlarmModel alarm) async {
     await _repo.save(alarm);
     state = _repo.getAll();
     await _syncNativeAlarm(alarm);
     await _syncHardware();
+    await _syncWifiHardware(alarm);
   }
 
   Future<void> updateAlarm(AlarmModel alarm) async {
@@ -76,6 +96,7 @@ class AlarmsNotifier extends StateNotifier<List<AlarmModel>> {
     state = _repo.getAll();
     await _syncNativeAlarm(alarm);
     await _syncHardware();
+    await _syncWifiHardware(alarm);
   }
 
   Future<void> deleteAlarm(int id) async {
@@ -91,6 +112,7 @@ class AlarmsNotifier extends StateNotifier<List<AlarmModel>> {
     final updated = state.where((a) => a.id == id).firstOrNull;
     if (updated != null) {
       await _syncNativeAlarm(updated);
+      await _syncWifiHardware(updated);
     }
     await _syncHardware();
   }
